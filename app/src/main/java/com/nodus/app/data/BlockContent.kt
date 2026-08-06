@@ -18,7 +18,7 @@ object BlockContent {
 
     fun defaultData(type: String): String = when (type) {
         "CHECKLIST" -> ChecklistPayload(listOf(ChecklistItem("", false))).encode()
-        "CODE" -> CodePayload("kotlin", "").encode()
+        "CODE" -> CodePayload("", "").encode()
         "JSON" -> """{"json":"{\"\":\"\"}"}"""
         "PALETTE" -> PalettePayload(
             listOf("#7C4DFF", "#18FFFF", "#64FFDA", "#FFD54F", "#FF8A65"),
@@ -44,9 +44,9 @@ object BlockContent {
     fun decodeCode(data: String): CodePayload {
         return try {
             val o = JSONObject(data)
-            CodePayload(o.optString("language", "kotlin"), o.optString("code", ""))
+            CodePayload(o.optString("language", ""), o.optString("code", ""))
         } catch (_: Exception) {
-            CodePayload("kotlin", "")
+            CodePayload("", data)
         }
     }
 

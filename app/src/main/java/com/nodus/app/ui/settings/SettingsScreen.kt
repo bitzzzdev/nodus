@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -56,10 +55,9 @@ fun SettingsScreen(
     onBack: () -> Unit,
 ) {
     val theme by settingsRepository.themeFlow.collectAsState()
-    val dynamic by settingsRepository.dynamicColorFlow.collectAsState()
     val hapticsEnabled by settingsRepository.hapticsEnabledFlow.collectAsState()
     val intensity by settingsRepository.hapticsIntensityFlow.collectAsState()
-    val accentIndex by settingsRepository.accentColorFlow.collectAsState()
+    val accentColor by settingsRepository.accentColorFlow.collectAsState()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -118,53 +116,38 @@ fun SettingsScreen(
             }
 
             SettingsCard {
-                SectionTitle("Appearance")
-                SwitchRow(
-                    title = "Dynamic color",
-                    subtitle = "Use Material You colors from your wallpaper",
-                    checked = dynamic,
-                    onCheckedChange = settingsRepository::setDynamicColor,
-                )
-            }
-
-            SettingsCard {
                 SectionTitle("Accent Color")
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    AccentPresets.forEachIndexed { index, preset ->
-                        val isSelected = accentIndex == index
-                        val color = preset.color ?: AccentPresets[0].color!!
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable { settingsRepository.setAccentColor(index) }
-                                .padding(vertical = 8.dp, horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
+                    ColorWheel(
+                        color = accentColor,
+                        onColorChange = settingsRepository::setAccentColor,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        AccentPresets.forEach { preset ->
+                            val color = preset.color
                             Box(
                                 modifier = Modifier
-                                    .size(26.dp)
+                                    .size(30.dp)
                                     .clip(CircleShape)
                                     .background(color)
-                                    .border(if (isSelected) 2.dp else 0.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                                    .padding(2.dp),
+                                    .border(
+                                        width = if (accentColor == color) 3.dp else 1.dp,
+                                        color = if (accentColor == color) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            Color(0xFF333333)
+                                        },
+                                        shape = CircleShape,
+                                    )
+                                    .clickable { settingsRepository.setAccentColor(color) },
                             )
-                            Text(
-                                text = preset.name,
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Filled.CheckCircle,
-                                    contentDescription = "Selected",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
                         }
                     }
                 }

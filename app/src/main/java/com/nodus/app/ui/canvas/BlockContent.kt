@@ -2,7 +2,6 @@ package com.nodus.app.ui.canvas
 
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image as FoundationImage
 import androidx.compose.foundation.background
@@ -62,7 +61,6 @@ import com.nodus.app.data.ChecklistItem
 import com.nodus.app.domain.model.Block
 import com.nodus.app.domain.model.BlockType
 import com.nodus.app.ui.theme.BlockChecklist
-import com.nodus.app.ui.theme.BlockCode
 import com.nodus.app.ui.theme.BlockImage
 import com.nodus.app.ui.theme.BlockJson
 import com.nodus.app.ui.theme.BlockPalette
@@ -346,15 +344,6 @@ private fun CodeBlock(block: Block, editing: Boolean, onUpdateData: (String) -> 
     val payload = remember(block.data) { BlockContentData.decodeCode(block.data) }
     if (editing) {
         var code by remember(block.data) { mutableStateOf(payload.code) }
-        var lang by remember(block.data) { mutableStateOf(payload.language) }
-        TextField(
-            value = lang,
-            onValueChange = { lang = it },
-            modifier = Modifier.fillMaxWidth(),
-            textStyle = MaterialTheme.typography.labelSmall,
-            colors = transparentFieldColors(),
-            singleLine = true,
-        )
         TextField(
             value = code,
             onValueChange = { code = it },
@@ -362,22 +351,11 @@ private fun CodeBlock(block: Block, editing: Boolean, onUpdateData: (String) -> 
             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFont),
         )
         LaunchedEffect(editing) {
-            if (!editing) onUpdateData(BlockContentData.encodeCode(lang, code))
+            if (!editing) onUpdateData(BlockContentData.encodeCode("", code))
         }
     } else {
         Column(Modifier.fillMaxSize()) {
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                color = BlockCode.copy(alpha = 0.14f),
-            ) {
-                Text(
-                    payload.language,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = BlockCode,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                )
-            }
-            Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(4.dp))
             val lines = payload.code.lines()
             Row(
                 modifier = Modifier
@@ -460,7 +438,7 @@ private fun ImageBlock(block: Block, editing: Boolean, onUpdateData: (String) ->
     val bitmap = remember(block.data) { decode(block.data) }
 
     val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia(),
+        ActivityResultContracts.GetContent(),
     ) { uri ->
         if (uri != null) {
             val app = context.applicationContext as NodusApplication
@@ -487,9 +465,7 @@ private fun ImageBlock(block: Block, editing: Boolean, onUpdateData: (String) ->
         if (editing) {
             IconButton(
                 onClick = {
-                    launcher.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                    )
+                    launcher.launch("image/*")
                 },
                 modifier = Modifier
                     .align(Alignment.TopEnd)

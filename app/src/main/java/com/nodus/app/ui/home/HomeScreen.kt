@@ -59,7 +59,6 @@ import com.nodus.app.ui.components.DeleteDialog
 import com.nodus.app.ui.components.IconContainer
 import com.nodus.app.ui.components.RenameDialog
 import com.nodus.app.ui.theme.HeroCardSurface
-import com.nodus.app.ui.theme.NodusPurple
 
 @Composable
 fun HomeScreen(
@@ -83,7 +82,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .clip(RoundedCornerShape(999.dp))
                     .clickable(onClick = viewModel::createBoard),
-                color = NodusPurple,
+                color = MaterialTheme.colorScheme.primary,
                 shape = RoundedCornerShape(999.dp),
                 shadowElevation = 12.dp,
             ) {
@@ -258,7 +257,7 @@ private fun HomeHeader(
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(32.dp),
             color = HeroCardSurface,
             shadowElevation = 12.dp,
         ) {
@@ -398,17 +397,17 @@ private fun FolderCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+            .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconContainer(modifier = Modifier.size(48.dp)) {
             Icon(
                 Icons.Outlined.Folder,
                 contentDescription = null,
-                tint = NodusPurple,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp),
             )
         }
@@ -446,24 +445,24 @@ private fun BoardCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+            .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(NodusPurple.copy(alpha = 0.16f)),
+                .size(56.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center,
         ) {
             Box(
                 modifier = Modifier
-                    .size(16.dp)
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(NodusPurple),
+                    .size(18.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.primary),
             )
         }
         Spacer(Modifier.width(16.dp))
@@ -485,7 +484,7 @@ private fun BoardCard(
             Icon(
                 if (board.isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
                 contentDescription = "Toggle favorite",
-                tint = if (board.isFavorite) NodusPurple
+                tint = if (board.isFavorite) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -539,7 +538,7 @@ private fun OverflowMenu(
 
 @Composable
 private fun DecorativeLines(modifier: Modifier = Modifier) {
-    val accent = NodusPurple
+    val accent = MaterialTheme.colorScheme.primary
     val subtle = accent.copy(alpha = 0.05f)
     Canvas(modifier = modifier) {
         val w = size.width

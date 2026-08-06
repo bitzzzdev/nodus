@@ -67,7 +67,6 @@ import com.nodus.app.domain.model.Connection
 import com.nodus.app.domain.model.safeName
 import com.nodus.app.ui.components.IconContainer
 import com.nodus.app.ui.theme.ConnectionColor
-import com.nodus.app.ui.theme.NodusPurple
 import com.nodus.app.ui.theme.SelectionTint
 import com.nodus.app.ui.theme.SnapGuideColor
 import kotlin.math.roundToInt
@@ -99,9 +98,11 @@ fun CanvasScreen(
     val boardZoom = state.board?.zoom
     val boardPanX = state.board?.panX
     val boardPanY = state.board?.panY
+    var viewportRestored by remember { mutableStateOf(false) }
     LaunchedEffect(boardZoom, boardPanX, boardPanY) {
-        if (boardZoom != null) {
+        if (boardZoom != null && !viewportRestored) {
             viewport = Viewport(Offset(boardPanX ?: 0f, boardPanY ?: 0f), boardZoom)
+            viewportRestored = true
         }
     }
     val camera = remember(viewport) { Camera(viewport.pan, viewport.zoom) }
@@ -419,7 +420,7 @@ private fun CanvasFab(
             modifier = Modifier
                 .clip(RoundedCornerShape(999.dp))
                 .clickable(onClick = onToggle),
-            color = NodusPurple,
+            color = MaterialTheme.colorScheme.primary,
             shape = RoundedCornerShape(999.dp),
             shadowElevation = 12.dp,
         ) {
@@ -433,6 +434,11 @@ private fun CanvasFab(
                     contentDescription = null,
                     tint = Color(0xFF050505),
                     modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    "Add Block",
+                    color = Color(0xFF050505),
+                    style = MaterialTheme.typography.labelLarge,
                 )
                 Text(
                     text = "Add block",
@@ -530,6 +536,18 @@ private fun Modifier.canvasGestures(
             val selectedNow = currentSelected.value
             val editingNow = currentEditing.value
 
+            // While a block is being edited, let taps inside it reach its text fields.
+            // Without this the canvas consumes every touch and the fields never get focus.
+            if (editingNow != null) {
+                val editingBlock = blocksNow.firstOrNull { it.id == editingNow }
+                if (editingBlock != null &&
+                    worldDown.x >= editingBlock.x && worldDown.x <= editingBlock.x + editingBlock.width &&
+                    worldDown.y >= editingBlock.y && worldDown.y <= editingBlock.y + editingBlock.height
+                ) {
+                    return@awaitEachGesture
+                }
+            }
+
             val selectedBlocks = blocksNow.filter { it.id in selectedNow }
             val topSelected = selectedBlocks.maxByOrNull { it.zIndex }
 
@@ -623,8 +641,11 @@ private fun Modifier.canvasGestures(
                     when (mode) {
                         GestureMode.PAN_ZOOM -> {
                             gestureMoved = true
+                            // Use the gesture-start camera as baseline: camNow.pan is already
+                            // updated by recomposition each event, so adding (position - startScreen)
+                            // to it double-counts the delta and makes the canvas jitter/glitch.
                             cbCameraChange.value(
-                                Viewport(camNow.pan + (position - startScreen), camNow.zoom),
+                                Viewport(cam.pan + (position - startScreen), cam.zoom),
                             )
                         }
 
