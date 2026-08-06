@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
@@ -211,6 +212,7 @@ fun CanvasScreen(
                     val screenPos = camera.toScreenDp(Offset(block.x, block.y), density)
                     val selected = block.id in selectedIds
                     val isEditing = editingBlockId == block.id
+                    val showResizers = selected && !isEditing
                     Box(
                         modifier = Modifier
                             .offset { IntOffset(screenPos.x.roundToInt(), screenPos.y.roundToInt()) }
@@ -229,6 +231,38 @@ fun CanvasScreen(
                             onUpdateTitle = { viewModel.updateBlockTitle(block.id, it) },
                             onDone = { viewModel.stopEditing() },
                         )
+                        if (showResizers) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(12.dp)),
+                            ) {
+                                // Top-left resize handle
+                                ResizeHandle(
+                                    modifier = Modifier
+                                        .align(Alignment.TopLeft)
+                                        .offset(x = -8.dp, y = -8.dp),
+                                )
+                                // Top-right resize handle
+                                ResizeHandle(
+                                    modifier = Modifier
+                                        .align(Alignment.TopRight)
+                                        .offset(x = 8.dp, y = -8.dp),
+                                )
+                                // Bottom-left resize handle
+                                ResizeHandle(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomLeft)
+                                        .offset(x = -8.dp, y = 8.dp),
+                                )
+                                // Bottom-right resize handle
+                                ResizeHandle(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomRight)
+                                        .offset(x = 8.dp, y = 8.dp),
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -290,6 +324,15 @@ fun CanvasScreen(
             }
         }
     }
+}
+
+@Composable
+private fun ResizeHandle(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(16.dp)
+            .background(SnapGuideColor, CircleShape),
+    )
 }
 
 @Composable
@@ -580,9 +623,17 @@ private fun Modifier.canvasGestures(
                             }
                             val width = (right - left).coerceAtLeast(MIN_BLOCK_DP)
                             val height = (bottom - top).coerceAtLeast(MIN_BLOCK_DP)
-                            val clampedLeft = left.coerceAtMost(block.x + block.width - MIN_BLOCK_DP)
-                            val clampedTop = top.coerceAtMost(block.y + block.height - MIN_BLOCK_DP)
-                            cbResizePreview.value(block.id, clampedLeft, clampedTop, width, height)
+                            val finalLeft = when (corner) {
+                                ResizeCorner.TOP_LEFT, ResizeCorner.BOTTOM_LEFT -> right - width
+                                ResizeCorner.TOP_RIGHT, ResizeCorner.BOTTOM_RIGHT -> left
+                                null -> left
+                            }
+                            val finalTop = when (corner) {
+                                ResizeCorner.TOP_LEFT, ResizeCorner.TOP_RIGHT -> bottom - height
+                                ResizeCorner.BOTTOM_LEFT, ResizeCorner.BOTTOM_RIGHT -> top
+                                null -> top
+                            }
+                            cbResizePreview.value(block.id, finalLeft, finalTop, width, height)
                         }
                     }
                 }
