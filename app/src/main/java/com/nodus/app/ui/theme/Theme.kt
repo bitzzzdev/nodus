@@ -2,6 +2,7 @@ package com.nodus.app.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -19,7 +20,7 @@ import com.nodus.app.domain.model.ThemePreference
 private fun accentColorScheme(
     isDark: Boolean,
     accentColor: Color,
-): androidx.compose.ui.graphics.ColorScheme {
+): ColorScheme {
     return if (isDark) {
         darkColorScheme(
             primary = accentColor,
