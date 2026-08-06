@@ -160,7 +160,7 @@ private fun BoardList(
             items(folders) { folder ->
                 FolderRow(folder)
             }
-            Spacer(Modifier.size(8.dp))
+            item { Spacer(Modifier.size(8.dp)) }
             item { Text("Boards", style = MaterialTheme.typography.titleSmall) }
         }
         items(boards, key = { it.id }) { board ->

@@ -45,44 +45,44 @@ object SnapEngine {
                 if (other.id in dragged.map { it.id }) continue
                 // vertical guides (x alignment)
                 checkPair(movedLeft, other.x, bestDist)?.let {
-                    bestDist = it.dist; bestX = it.shift; guideXs = listOf(screenX(other.x, density))
+                    bestDist = it.second; bestX = it.first; guideXs = listOf(screenX(other.x, density))
                 }
                 checkPair(movedLeft, other.x + other.width, bestDist)?.let {
-                    bestDist = it.dist; bestX = it.shift; guideXs = listOf(screenX(other.x + other.width, density))
+                    bestDist = it.second; bestX = it.first; guideXs = listOf(screenX(other.x + other.width, density))
                 }
                 checkPair(movedCenterX, other.x + other.width / 2f, bestDist)?.let {
-                    bestDist = it.dist; bestX = it.shift; guideXs = listOf(screenX(other.x + other.width / 2f, density))
+                    bestDist = it.second; bestX = it.first; guideXs = listOf(screenX(other.x + other.width / 2f, density))
                 }
                 checkPair(movedRight, other.x, bestDist)?.let {
-                    bestDist = it.dist; bestX = it.shift; guideXs = listOf(screenX(other.x, density))
+                    bestDist = it.second; bestX = it.first; guideXs = listOf(screenX(other.x, density))
                 }
                 checkPair(movedRight, other.x + other.width, bestDist)?.let {
-                    bestDist = it.dist; bestX = it.shift; guideXs = listOf(screenX(other.x + other.width, density))
+                    bestDist = it.second; bestX = it.first; guideXs = listOf(screenX(other.x + other.width, density))
                 }
                 // horizontal guides (y alignment)
                 checkPair(movedTop, other.y, bestDist)?.let {
-                    bestDist = it.dist; bestY = it.shift; guideYs = listOf(screenY(other.y, density))
+                    bestDist = it.second; bestY = it.first; guideYs = listOf(screenY(other.y, density))
                 }
                 checkPair(movedTop, other.y + other.height, bestDist)?.let {
-                    bestDist = it.dist; bestY = it.shift; guideYs = listOf(screenY(other.y + other.height, density))
+                    bestDist = it.second; bestY = it.first; guideYs = listOf(screenY(other.y + other.height, density))
                 }
                 checkPair(movedCenterY, other.y + other.height / 2f, bestDist)?.let {
-                    bestDist = it.dist; bestY = it.shift; guideYs = listOf(screenY(other.y + other.height / 2f, density))
+                    bestDist = it.second; bestY = it.first; guideYs = listOf(screenY(other.y + other.height / 2f, density))
                 }
                 checkPair(movedBottom, other.y, bestDist)?.let {
-                    bestDist = it.dist; bestY = it.shift; guideYs = listOf(screenY(other.y, density))
+                    bestDist = it.second; bestY = it.first; guideYs = listOf(screenY(other.y, density))
                 }
                 checkPair(movedBottom, other.y + other.height, bestDist)?.let {
-                    bestDist = it.dist; bestY = it.shift; guideYs = listOf(screenY(other.y + other.height, density))
+                    bestDist = it.second; bestY = it.first; guideYs = listOf(screenY(other.y + other.height, density))
                 }
             }
 
             // grid snapping (fallback when no block-to-block alignment is nearer)
             gridSnap(movedLeft, GRID_STEP_DP, bestDist)?.let {
-                bestDist = it.dist; bestX = it.shift; guideXs = listOf(screenX(movedLeft - it.shift, density))
+                bestDist = it.second; bestX = it.first; guideXs = listOf(screenX(movedLeft - it.first, density))
             }
             gridSnap(movedTop, GRID_STEP_DP, bestDist)?.let {
-                bestDist = it.dist; bestY = it.shift; guideYs = listOf(screenY(movedTop - it.shift, density))
+                bestDist = it.second; bestY = it.first; guideYs = listOf(screenY(movedTop - it.first, density))
             }
         }
 

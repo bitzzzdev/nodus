@@ -66,12 +66,12 @@ object BlockContent {
     }
 
     fun decodeJson(data: String): String {
-        return try {
-            val raw = JSONObject(data).optString("json", "{}")
-            val obj = JSONObject(raw)
-            obj.toString(2)
+        var raw = ""
+        try {
+            raw = JSONObject(data).optString("json", "{}")
+            return JSONObject(raw).toString(2)
         } catch (e: Exception) {
-            try {
+            return try {
                 JSONArray(raw).toString(2)
             } catch (_: Exception) {
                 data

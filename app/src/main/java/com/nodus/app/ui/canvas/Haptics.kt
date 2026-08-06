@@ -2,6 +2,7 @@ package com.nodus.app.ui.canvas
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -19,7 +20,7 @@ class HapticController(
     fun select() = trigger(HapticFeedbackType.LongPress)
     fun createBlock() = trigger(HapticFeedbackType.ContextClick)
     fun snap() = trigger(HapticFeedbackType.ContextClick)
-    fun connect() = trigger(HapticFeedbackType.SelectionHandleMove)
+    fun connect() = trigger(HapticFeedbackType.TextHandleMove)
     fun move() = trigger(HapticFeedbackType.TextHandleMove)
     fun zoomMilestone() = trigger(HapticFeedbackType.TextHandleMove)
     fun success() = trigger(HapticFeedbackType.ContextClick)

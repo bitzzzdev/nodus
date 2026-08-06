@@ -25,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Image as ImageIcon
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -209,8 +208,7 @@ private fun CodeBlock(block: Block, editing: Boolean, onUpdateData: (String) -> 
             value = code,
             onValueChange = { code = it },
             modifier = Modifier.fillMaxSize(),
-            textStyle = MaterialTheme.typography.bodySmall,
-            fontFamily = MonoFont,
+            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFont),
         )
         LaunchedEffect(editing) {
             if (!editing) onUpdateData(BlockContentData.encodeCode(lang, code))
@@ -242,8 +240,7 @@ private fun JsonBlock(block: Block, editing: Boolean, onUpdateData: (String) -> 
             value = text,
             onValueChange = { text = it },
             modifier = Modifier.fillMaxSize(),
-            textStyle = MaterialTheme.typography.bodySmall,
-            fontFamily = MonoFont,
+            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFont),
         )
         LaunchedEffect(editing) {
             if (!editing) onUpdateData(BlockContentData.encodeJson(BlockContentData.formatRawJson(text)))
@@ -338,7 +335,7 @@ private fun ImageBlock(block: Block, editing: Boolean, onUpdateData: (String) ->
                     .clip(RoundedCornerShape(8.dp))
                     .background(AmoledSurfaceVariant),
             ) {
-                Icon(ImageIcon, contentDescription = "Pick image", tint = BlockImage)
+                Icon(Icons.Outlined.Image, contentDescription = "Pick image", tint = BlockImage)
             }
         }
     }

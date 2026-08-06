@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Redo
 import androidx.compose.material.icons.outlined.Undo
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,7 +47,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -293,6 +293,7 @@ fun CanvasScreen(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun CanvasTopBar(
     title: String,
     connectActive: Boolean,
@@ -575,6 +576,7 @@ private fun Modifier.canvasGestures(
                                 ResizeCorner.TOP_RIGHT -> { right = worldNow.x; top = worldNow.y }
                                 ResizeCorner.BOTTOM_LEFT -> { left = worldNow.x; bottom = worldNow.y }
                                 ResizeCorner.BOTTOM_RIGHT -> { right = worldNow.x; bottom = worldNow.y }
+                                null -> Unit
                             }
                             val width = (right - left).coerceAtLeast(MIN_BLOCK_DP)
                             val height = (bottom - top).coerceAtLeast(MIN_BLOCK_DP)
