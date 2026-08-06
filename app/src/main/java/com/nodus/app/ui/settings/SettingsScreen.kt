@@ -132,7 +132,7 @@ fun SettingsScreen(
                         )
                         if (isSelected) {
                             Icon(
-                                imageVector = Icons.Filled.Check,
+                                imageVector = Icons.Filled.Done,
                                 contentDescription = "Selected",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
