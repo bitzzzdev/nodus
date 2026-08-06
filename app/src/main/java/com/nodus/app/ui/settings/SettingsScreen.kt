@@ -1,6 +1,7 @@
 package com.nodus.app.ui.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,7 +31,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.nodus.app.data.AccentPresets
 import com.nodus.app.data.SettingsRepository
 import com.nodus.app.domain.model.ThemePreference
 
@@ -43,6 +48,7 @@ fun SettingsScreen(
     val dynamic by settingsRepository.dynamicColorFlow.collectAsState()
     val hapticsEnabled by settingsRepository.hapticsEnabledFlow.collectAsState()
     val intensity by settingsRepository.hapticsIntensityFlow.collectAsState()
+    val accentIndex by settingsRepository.accentColorFlow.collectAsState()
 
     Scaffold(
         topBar = {
@@ -89,6 +95,47 @@ fun SettingsScreen(
                 checked = dynamic,
                 onCheckedChange = settingsRepository::setDynamicColor,
             )
+
+            Spacer(Modifier.size(16.dp))
+            SectionTitle("Accent Color")
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AccentPresets.forEachIndexed { index, preset ->
+                    val isSelected = accentIndex == index
+                    val color = preset.color ?: AccentPresets[0].color!!
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { settingsRepository.setAccentColor(index) }
+                            .padding(vertical = 8.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clip(androidx.compose.foundation.shape.CircleShape)
+                                .background(color)
+                                .border(if (isSelected) 2.dp else 0.dp, MaterialTheme.colorScheme.primary, androidx.compose.foundation.shape.CircleShape)
+                                .padding(2.dp),
+                        )
+                        Text(
+                            text = preset.name,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (isSelected) {
+                            Icon(
+                                imageVector = CheckCircle,
+                                contentDescription = "Selected",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
+            }
 
             Spacer(Modifier.size(24.dp))
             SectionTitle("Haptics")
