@@ -65,6 +65,8 @@ object BlockContent {
         return colors
     }
 
+    fun encodePalette(colors: List<String>): String = PalettePayload(colors).encode()
+
     fun decodeJson(data: String): String {
         var raw = ""
         try {
@@ -75,6 +77,26 @@ object BlockContent {
                 JSONArray(raw).toString(2)
             } catch (_: Exception) {
                 data
+            }
+        }
+    }
+
+    fun jsonIsValid(data: String): Boolean {
+        val raw = try {
+            JSONObject(data).optString("json", "")
+        } catch (_: Exception) {
+            return false
+        }
+        if (raw.isBlank()) return false
+        return try {
+            JSONObject(raw)
+            true
+        } catch (_: Exception) {
+            try {
+                JSONArray(raw)
+                true
+            } catch (_: Exception) {
+                false
             }
         }
     }

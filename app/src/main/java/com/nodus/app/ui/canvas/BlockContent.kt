@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -51,25 +54,31 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nodus.app.NodusApplication
 import com.nodus.app.data.BlockContent as BlockContentData
 import com.nodus.app.data.ChecklistItem
 import com.nodus.app.domain.model.Block
 import com.nodus.app.domain.model.BlockType
-import com.nodus.app.ui.theme.AmoledSurfaceVariant
 import com.nodus.app.ui.theme.BlockChecklist
 import com.nodus.app.ui.theme.BlockCode
 import com.nodus.app.ui.theme.BlockImage
 import com.nodus.app.ui.theme.BlockJson
 import com.nodus.app.ui.theme.BlockPalette
+import com.nodus.app.ui.theme.BlockSticky
 import com.nodus.app.ui.theme.MonoFont
 import java.io.File
 
+private val StickySurface = Color(0xFF2A2413)
+private val StickyTextColor = Color(0xFFF6EDC9)
+private val ValidGreen = Color(0xFF6FE3A0)
+private val InvalidRed = Color(0xFFFF6B6B)
+
 /**
- * Renders the content of a single [Block] inside its pinned rectangular frame.
- * When [editing] is true interactive editors (text fields, checklist toggles, image
- * picker) are shown; otherwise a read-only preview is drawn.
+ * Renders the content of a single [Block]. Every node type behaves differently:
+ * stickies look like paper notes, checklists are directly toggleable, code gets
+ * line numbers, JSON shows a validity badge, palettes are copyable swatches.
  */
 @Composable
 fun BlockContent(
@@ -82,34 +91,42 @@ fun BlockContent(
     val type = remember(block.type) {
         runCatching { BlockType.valueOf(block.type) }.getOrDefault(BlockType.TEXT)
     }
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(16.dp)
+    val isSticky = type == BlockType.STICKY
+    val surfaceColor = if (isSticky) {
+        StickySurface
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
 
     Surface(
         modifier = Modifier
             .fillMaxSize()
             .border(1.dp, if (editing) type.accent else Color.Transparent, shape),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 2.dp,
+        color = surfaceColor,
+        tonalElevation = if (isSticky) 0.dp else 2.dp,
         shadowElevation = if (editing) 8.dp else 2.dp,
     ) {
-        Column(modifier = Modifier.padding(8.dp)) {
+        Column(modifier = Modifier.padding(12.dp)) {
             BlockHeader(
                 block = block,
                 type = type,
+                sticky = isSticky,
                 editing = editing,
                 onUpdateTitle = onUpdateTitle,
                 onDone = onDone,
             )
-            Spacer(Modifier.size(4.dp))
+            Spacer(Modifier.size(8.dp))
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 when (type) {
-                    BlockType.TEXT, BlockType.STICKY -> TextBlock(block, editing, onUpdateData)
+                    BlockType.TEXT -> TextBlock(block, editing, onUpdateData)
+                    BlockType.STICKY -> StickyBlock(block, editing, onUpdateData)
                     BlockType.CODE -> CodeBlock(block, editing, onUpdateData)
                     BlockType.JSON -> JsonBlock(block, editing, onUpdateData)
                     BlockType.CHECKLIST -> ChecklistBlock(block, editing, onUpdateData)
                     BlockType.IMAGE -> ImageBlock(block, editing, onUpdateData)
-                    BlockType.PALETTE -> PaletteBlock(block)
+                    BlockType.PALETTE -> PaletteBlock(block, editing, onUpdateData)
                 }
             }
         }
@@ -120,6 +137,7 @@ fun BlockContent(
 private fun BlockHeader(
     block: Block,
     type: BlockType,
+    sticky: Boolean,
     editing: Boolean,
     onUpdateTitle: (String) -> Unit,
     onDone: () -> Unit,
@@ -127,11 +145,11 @@ private fun BlockHeader(
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier
-                .size(width = 4.dp, height = 18.dp)
+                .size(width = 4.dp, height = 20.dp)
                 .clip(RoundedCornerShape(2.dp))
                 .background(type.accent),
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(10.dp))
         var title by remember(block.id) { mutableStateOf(block.title) }
         LaunchedEffect(block.id, block.title) { title = block.title }
         TextField(
@@ -141,18 +159,21 @@ private fun BlockHeader(
                 onUpdateTitle(it)
             },
             modifier = Modifier.weight(1f),
-            textStyle = MaterialTheme.typography.labelLarge,
+            textStyle = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = FontWeight.SemiBold,
+                color = if (sticky) StickyTextColor else Color.Unspecified,
+            ),
             singleLine = true,
             placeholder = { Text(type.name.lowercase().replaceFirstChar { it.uppercase() }) },
             colors = transparentFieldColors(),
         )
         if (editing) {
-            IconButton(onClick = onDone, modifier = Modifier.size(28.dp)) {
+            IconButton(onClick = onDone, modifier = Modifier.size(30.dp)) {
                 Icon(
                     Icons.Outlined.Check,
                     contentDescription = "Done",
                     tint = type.accent,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                 )
             }
         } else if (type == BlockType.CODE || type == BlockType.JSON) {
@@ -168,6 +189,8 @@ private fun CopyButton(data: String) {
         Icon(Icons.Outlined.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(16.dp))
     }
 }
+
+// ---------------------------------------------------------------- text
 
 @Composable
 private fun TextBlock(block: Block, editing: Boolean, onUpdateData: (String) -> Unit) {
@@ -190,6 +213,133 @@ private fun TextBlock(block: Block, editing: Boolean, onUpdateData: (String) -> 
         )
     }
 }
+
+// ---------------------------------------------------------------- sticky
+
+@Composable
+private fun StickyBlock(block: Block, editing: Boolean, onUpdateData: (String) -> Unit) {
+    if (editing) {
+        var text by remember(block.data) { mutableStateOf(block.data) }
+        LaunchedEffect(block.data) { if (block.data != text) text = block.data }
+        TextField(
+            value = text,
+            onValueChange = { text = it },
+            modifier = Modifier.fillMaxSize(),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                color = StickyTextColor,
+            ),
+            colors = transparentFieldColors(),
+        )
+        LaunchedEffect(editing) { if (!editing) onUpdateData(text) }
+    } else {
+        Text(
+            text = block.data.ifBlank { " " },
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                color = StickyTextColor,
+            ),
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+        )
+    }
+}
+
+// ---------------------------------------------------------------- checklist
+
+@Composable
+private fun ChecklistBlock(block: Block, editing: Boolean, onUpdateData: (String) -> Unit) {
+    var items by remember(block.data) { mutableStateOf(BlockContentData.decodeChecklist(block.data)) }
+    val done = items.count { it.checked }
+
+    val persist = { newItems: List<ChecklistItem> ->
+        items = newItems
+        if (editing) onUpdateData(BlockContentData.encodeChecklist(newItems))
+    }
+
+    val toggle = { index: Int, checked: Boolean ->
+        val updated = items.toMutableList()
+        updated[index] = updated[index].copy(checked = checked)
+        persist(updated)
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "Done $done / ${items.size}",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = BlockChecklist,
+            )
+            Spacer(Modifier.weight(1f))
+            if (editing) {
+                IconButton(
+                    onClick = { persist(items + ChecklistItem("", false)) },
+                    modifier = Modifier.size(26.dp),
+                ) {
+                    Icon(Icons.Outlined.Add, contentDescription = "Add item", modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+
+        Spacer(Modifier.size(8.dp))
+
+        val fraction = if (items.isEmpty()) 0f else done.toFloat() / items.size
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(BlockChecklist),
+            )
+        }
+
+        Spacer(Modifier.size(10.dp))
+
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            if (items.isEmpty() && !editing) {
+                Text(
+                    "Nothing here yet",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            items.forEachIndexed { index, item ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = item.checked,
+                        onCheckedChange = { toggle(index, it) },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = BlockChecklist,
+                            checkmarkColor = Color(0xFF050505),
+                        ),
+                    )
+                    Text(
+                        item.text.ifBlank { " " },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (item.checked) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else LocalContentColor.current,
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- code
 
 @Composable
 private fun CodeBlock(block: Block, editing: Boolean, onUpdateData: (String) -> Unit) {
@@ -216,21 +366,48 @@ private fun CodeBlock(block: Block, editing: Boolean, onUpdateData: (String) -> 
         }
     } else {
         Column(Modifier.fillMaxSize()) {
-            Text(
-                payload.language,
-                style = MaterialTheme.typography.labelSmall,
-                color = BlockCode,
-            )
-            Text(
-                text = payload.code.ifBlank { " " },
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = MonoFont,
-                color = LocalContentColor.current.copy(alpha = 0.9f),
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-            )
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = BlockCode.copy(alpha = 0.14f),
+            ) {
+                Text(
+                    payload.language,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = BlockCode,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                )
+            }
+            Spacer(Modifier.size(8.dp))
+            val lines = payload.code.lines()
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Column(
+                    modifier = Modifier.padding(end = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                ) {
+                    lines.forEachIndexed { index, _ ->
+                        Text(
+                            (index + 1).toString(),
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFont),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        )
+                    }
+                }
+                Text(
+                    text = payload.code.ifBlank { " " },
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = MonoFont,
+                    color = LocalContentColor.current.copy(alpha = 0.9f),
+                )
+            }
         }
     }
 }
+
+// ---------------------------------------------------------------- json
 
 @Composable
 private fun JsonBlock(block: Block, editing: Boolean, onUpdateData: (String) -> Unit) {
@@ -247,52 +424,35 @@ private fun JsonBlock(block: Block, editing: Boolean, onUpdateData: (String) -> 
             if (!editing) onUpdateData(BlockContentData.encodeJson(BlockContentData.formatRawJson(text)))
         }
     } else {
-        Text(
-            text = formatted.ifBlank { " " },
-            style = MaterialTheme.typography.bodySmall,
-            fontFamily = MonoFont,
-            color = BlockJson,
-            modifier = Modifier.verticalScroll(rememberScrollState()),
-        )
-    }
-}
-
-@Composable
-private fun ChecklistBlock(block: Block, editing: Boolean, onUpdateData: (String) -> Unit) {
-    var items by remember(block.data) { mutableStateOf(BlockContentData.decodeChecklist(block.data)) }
-    val done = items.count { it.checked }
-
-    val persist = { newItems: List<ChecklistItem> ->
-        items = newItems
-        if (editing) onUpdateData(BlockContentData.encodeChecklist(newItems))
-    }
-
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Text(
-            "Done $done / ${items.size}",
-            style = MaterialTheme.typography.labelSmall,
-            color = BlockChecklist,
-        )
-        items.forEachIndexed { index, item ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(
-                    checked = item.checked,
-                    onCheckedChange = { value ->
-                        val updated = items.toMutableList()
-                        updated[index] = updated[index].copy(checked = value)
-                        persist(updated)
-                    },
+        Column(Modifier.fillMaxSize()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val valid = BlockContentData.jsonIsValid(block.data)
+                Box(
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(if (valid) ValidGreen else InvalidRed),
                 )
-                Text(item.text.ifBlank { " " }, style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    if (valid) "Valid JSON" else "Invalid JSON",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (valid) ValidGreen else InvalidRed,
+                )
             }
-        }
-        if (editing) {
-            IconButton(onClick = { persist(items + ChecklistItem("", false)) }, modifier = Modifier.size(28.dp)) {
-                Icon(Icons.Outlined.Add, contentDescription = "Add item", modifier = Modifier.size(16.dp))
-            }
+            Spacer(Modifier.size(8.dp))
+            Text(
+                text = formatted.ifBlank { " " },
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = MonoFont,
+                color = BlockJson,
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
         }
     }
 }
+
+// ---------------------------------------------------------------- image
 
 @Composable
 private fun ImageBlock(block: Block, editing: Boolean, onUpdateData: (String) -> Unit) {
@@ -333,8 +493,8 @@ private fun ImageBlock(block: Block, editing: Boolean, onUpdateData: (String) ->
                 },
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(AmoledSurfaceVariant),
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
             ) {
                 Icon(Icons.Outlined.Image, contentDescription = "Pick image", tint = BlockImage)
             }
@@ -342,8 +502,10 @@ private fun ImageBlock(block: Block, editing: Boolean, onUpdateData: (String) ->
     }
 }
 
+// ---------------------------------------------------------------- palette
+
 @Composable
-private fun PaletteBlock(block: Block) {
+private fun PaletteBlock(block: Block, editing: Boolean, onUpdateData: (String) -> Unit) {
     val colors = remember(block.data) { BlockContentData.decodePalette(block.data) }
     val clipboard = LocalClipboardManager.current
 
@@ -358,16 +520,17 @@ private fun PaletteBlock(block: Block) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(parsed)
                     .clickable { clipboard.setText(AnnotatedString(hex)) }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = hex,
                         style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
                         color = if (luminance(parsed) > 0.5f) Color.Black else Color.White,
                     )
                 }
@@ -379,8 +542,36 @@ private fun PaletteBlock(block: Block) {
                 )
             }
         }
+        if (editing) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable {
+                        onUpdateData(BlockContentData.encodePalette(colors + randomHex()))
+                    }
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Outlined.Add,
+                    contentDescription = null,
+                    tint = BlockPalette,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Add color",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = BlockPalette,
+                )
+            }
+        }
     }
 }
+
+// ---------------------------------------------------------------- helpers
 
 @Composable
 private fun transparentFieldColors() = TextFieldDefaults.colors(
@@ -413,3 +604,10 @@ private fun decode(path: String): ImageBitmap? {
         null
     }
 }
+
+private val paletteBase = listOf(
+    "#9D6BFF", "#18FFFF", "#8BE8C2", "#FFD54F", "#FF8A65",
+    "#FF80AB", "#7FD8FF", "#81C784", "#E57373", "#64B5F6",
+)
+
+private fun randomHex(): String = paletteBase.random()

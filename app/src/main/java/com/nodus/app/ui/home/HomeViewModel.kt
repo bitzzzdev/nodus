@@ -65,9 +65,33 @@ class HomeViewModel(
         }
     }
 
+    fun renameBoard(board: Board, title: String) {
+        val clean = title.trim()
+        if (clean.isBlank() || clean == board.title) return
+        viewModelScope.launch {
+            repository.saveBoard(
+                board.copy(title = clean, updatedAt = System.currentTimeMillis()),
+            )
+        }
+    }
+
     fun deleteBoard(board: Board) {
         viewModelScope.launch {
             repository.deleteBoard(board.id)
+        }
+    }
+
+    fun renameFolder(folder: Folder, name: String) {
+        val clean = name.trim()
+        if (clean.isBlank() || clean == folder.name) return
+        viewModelScope.launch {
+            repository.saveFolder(folder.copy(name = clean, updatedAt = System.currentTimeMillis()))
+        }
+    }
+
+    fun deleteFolder(folder: Folder) {
+        viewModelScope.launch {
+            repository.deleteFolderAndContents(folder)
         }
     }
 

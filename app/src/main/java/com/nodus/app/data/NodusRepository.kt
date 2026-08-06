@@ -19,8 +19,15 @@ class NodusRepository(
 ) {
     // Folders
     fun observeFolders(): Flow<List<Folder>> = folderDao.observeAll()
+    fun observeFolder(id: String): Flow<Folder?> = folderDao.observeById(id)
     suspend fun saveFolder(folder: Folder) = folderDao.upsert(folder)
     suspend fun deleteFolder(folder: Folder) = folderDao.delete(folder)
+
+    /** Removes the folder and un-files its boards (they move back to the home list). */
+    suspend fun deleteFolderAndContents(folder: Folder) {
+        boardDao.clearFolder(folder.id)
+        folderDao.delete(folder)
+    }
 
     // Boards
     fun observeBoards(): Flow<List<Board>> = boardDao.observeAll()

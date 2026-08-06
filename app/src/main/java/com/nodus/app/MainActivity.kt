@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import com.nodus.app.ui.settings.SettingsScreen
 import com.nodus.app.ui.theme.NodusTheme
 import com.nodus.app.ui.home.HomeScreen
+import com.nodus.app.ui.home.FolderScreen
 import com.nodus.app.ui.canvas.CanvasScreen
 
 class MainActivity : ComponentActivity() {
@@ -28,6 +29,7 @@ class MainActivity : ComponentActivity() {
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_CANVAS = "canvas/{boardId}"
+private const val ROUTE_FOLDER = "folder/{folderId}"
 private const val ROUTE_SETTINGS = "settings"
 
 @Composable
@@ -42,7 +44,21 @@ fun NodusApp(
                 onOpenBoard = { boardId ->
                     navController.navigate("canvas/$boardId")
                 },
+                onOpenFolder = { folderId ->
+                    navController.navigate("folder/$folderId")
+                },
                 onOpenSettings = { navController.navigate(ROUTE_SETTINGS) },
+            )
+        }
+        composable(ROUTE_FOLDER) { backStackEntry ->
+            val folderId = backStackEntry.arguments?.getString("folderId") ?: return@composable
+            FolderScreen(
+                folderId = folderId,
+                container = application.container,
+                onOpenBoard = { boardId ->
+                    navController.navigate("canvas/$boardId")
+                },
+                onBack = { navController.popBackStack() },
             )
         }
         composable(ROUTE_CANVAS) { backStackEntry ->

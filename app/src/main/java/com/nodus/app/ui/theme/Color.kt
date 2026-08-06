@@ -2,32 +2,36 @@ package com.nodus.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Nodus brand palette. Deep violet/cyan on near-black AMOLED, inspired by the node graph.
-val NodusPurple = Color(0xFFB388FF)
+// Nodus "boldism" palette. Pure near-black backgrounds, layered solid surfaces,
+// one accent color (violet), generous whitespace. No gradients.
+val NodusPurple = Color(0xFF9D6BFF)
 val NodusViolet = Color(0xFF7C4DFF)
-val NodusCyan = Color(0xFF18FFFF)
-val NodusTeal = Color(0xFF64FFDA)
 
-val AmoledBackground = Color(0xFF000000)
-val AmoledSurface = Color(0xFF0B0B0F)
-val AmoledSurfaceVariant = Color(0xFF16161D)
-val AmoledSurfaceContainer = Color(0xFF1E1E26)
+// Background layers — from deepest to lightest
+val AmoledBackground = Color(0xFF050505)
+val AmoledSurface = Color(0xFF0B0B0B)
+val AmoledSurfaceVariant = Color(0xFF111111)
 
-// Light scheme accents
-val LightBackground = Color(0xFFF8F7FC)
+// Card surfaces — small / medium / large
+val CardSurface = Color(0xFF1D1D1D)
+val MediumCardSurface = Color(0xFF242424)
+val HeroCardSurface = Color(0xFF2A2A2A)
+
+val LightBackground = Color(0xFFF5F5F5)
 val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceVariant = Color(0xFFEFEDF7)
-val LightPrimary = Color(0xFF5B21B6)
-val LightSecondary = Color(0xFF00897B)
+val LightSurfaceVariant = Color(0xFFEDEDED)
+val LightPrimary = Color(0xFF7C3AED)
+val LightSecondary = Color(0xFF9D6BFF)
 
-// Block type accent colors
-val BlockText = Color(0xFFB388FF)
-val BlockCode = Color(0xFF18FFFF)
-val BlockChecklist = Color(0xFF64FFDA)
-val BlockJson = Color(0xFFFFD54F)
-val BlockImage = Color(0xFFFF8A65)
-val BlockSticky = Color(0xFFFFEB3B)
-val BlockPalette = Color(0xFFFF80AB)
+// Block type accent colors — used only as small highlights inside nodes
+val BlockText = Color(0xFFB9A1FF)
+val BlockCode = Color(0xFF7FD8FF)
+val BlockChecklist = Color(0xFF8BE8C2)
+val BlockJson = Color(0xFFE8C97F)
+val BlockImage = Color(0xFFFF9E7F)
+val BlockSticky = Color(0xFFFFE08A)
+val BlockPalette = Color(0xFFFF9ECB)
 
-val SelectionTint = Color(0x6687CEFA)
-val SnapGuideColor = Color(0xCC18FFFF)
+val SelectionTint = Color(0x669D6BFF)
+val SnapGuideColor = Color(0xFF9D6BFF)
+val ConnectionColor = Color(0xFF9D6BFF)

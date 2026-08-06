@@ -107,7 +107,15 @@ class CanvasViewModel(
         val board = uiState.value.board ?: return
         val size = when (type) {
             BlockType.STICKY -> BlockContent.STICKY_SIZE
+            BlockType.CHECKLIST, BlockType.CODE, BlockType.JSON -> 260f
+            BlockType.IMAGE, BlockType.PALETTE -> 240f
             else -> BlockContent.DEFAULT_WIDTH
+        }
+        val height = when (type) {
+            BlockType.STICKY -> BlockContent.STICKY_SIZE
+            BlockType.CHECKLIST, BlockType.CODE, BlockType.JSON -> 200f
+            BlockType.IMAGE, BlockType.PALETTE -> 180f
+            else -> BlockContent.DEFAULT_HEIGHT
         }
         val block = Block(
             id = UUID.randomUUID().toString(),
@@ -116,7 +124,7 @@ class CanvasViewModel(
             x = worldDp.x,
             y = worldDp.y,
             width = size,
-            height = if (type == BlockType.STICKY) BlockContent.STICKY_SIZE else BlockContent.DEFAULT_HEIGHT,
+            height = height,
             zIndex = (uiState.value.blocks.maxOfOrNull { it.zIndex } ?: 0) + 1,
             data = BlockContent.defaultData(type.name),
         )
@@ -213,14 +221,21 @@ class CanvasViewModel(
         _connectFromId.value = null
         recordSnapshot()
         viewModelScope.launch {
-            repository.saveConnection(
-                Connection(
-                    id = UUID.randomUUID().toString(),
-                    boardId = boardId,
-                    fromBlockId = fromId,
-                    toBlockId = toId,
-                ),
-            )
+            val existing = uiState.value.connections.firstOrNull {
+                it.fromBlockId == fromId && it.toBlockId == toId
+            }
+            if (existing != null) {
+                repository.deleteConnection(existing)
+            } else {
+                repository.saveConnection(
+                    Connection(
+                        id = UUID.randomUUID().toString(),
+                        boardId = boardId,
+                        fromBlockId = fromId,
+                        toBlockId = toId,
+                    ),
+                )
+            }
         }
     }
 

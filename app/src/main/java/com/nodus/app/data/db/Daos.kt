@@ -17,6 +17,12 @@ interface FolderDao {
     @Query("SELECT * FROM folders ORDER BY updatedAt DESC")
     fun observeAll(): Flow<List<Folder>>
 
+    @Query("SELECT * FROM folders WHERE id = :id")
+    fun observeById(id: String): Flow<Folder?>
+
+    @Query("SELECT * FROM folders WHERE id = :id")
+    suspend fun getById(id: String): Folder?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(folder: Folder)
 
@@ -39,10 +45,16 @@ interface BoardDao {
     fun observeByFolder(folderId: String): Flow<List<Board>>
 
     @Query("SELECT * FROM boards WHERE id = :id")
+    suspend fun getById(id: String): Board?
+
+    @Query("SELECT * FROM boards WHERE id = :id")
     fun observeById(id: String): Flow<Board?>
 
     @Query("SELECT * FROM boards WHERE isArchived = 0 AND (title LIKE '%' || :query || '%') ORDER BY updatedAt DESC")
     fun observeSearch(query: String): Flow<List<Board>>
+
+    @Query("UPDATE boards SET folderId = NULL WHERE folderId = :folderId")
+    suspend fun clearFolder(folderId: String)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(board: Board)

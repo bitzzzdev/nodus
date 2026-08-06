@@ -17,7 +17,7 @@ class SettingsRepository(context: Context) {
     )
     val themeFlow: StateFlow<ThemePreference> = _themeFlow.asStateFlow()
 
-    private val _dynamicColorFlow = MutableStateFlow(prefs.getBoolean(KEY_DYNAMIC, true))
+    private val _dynamicColorFlow = MutableStateFlow(prefs.getBoolean(KEY_DYNAMIC, false))
     val dynamicColorFlow: StateFlow<Boolean> = _dynamicColorFlow.asStateFlow()
 
     private val _hapticsEnabledFlow = MutableStateFlow(prefs.getBoolean(KEY_HAPTICS, true))

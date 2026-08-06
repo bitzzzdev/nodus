@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CallMade
 import androidx.compose.material.icons.outlined.Close
@@ -47,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -61,7 +63,9 @@ import com.nodus.app.domain.model.Block
 import com.nodus.app.domain.model.BlockType
 import com.nodus.app.domain.model.Connection
 import com.nodus.app.domain.model.safeName
-import com.nodus.app.ui.theme.AmoledSurfaceVariant
+import com.nodus.app.ui.components.IconContainer
+import com.nodus.app.ui.theme.ConnectionColor
+import com.nodus.app.ui.theme.NodusPurple
 import com.nodus.app.ui.theme.SelectionTint
 import com.nodus.app.ui.theme.SnapGuideColor
 import kotlin.math.roundToInt
@@ -290,12 +294,7 @@ fun CanvasScreen(
                             density,
                         )
                         val to = Offset(size.width / 2f, size.height / 2f)
-                        drawLine(
-                            color = SnapGuideColor,
-                            start = from,
-                            end = to,
-                            strokeWidth = 2f,
-                        )
+                        drawArrow(from, to, SnapGuideColor, strokeWidth = 2f, densityScale = camera.zoom)
                     }
                 }
 
@@ -304,12 +303,12 @@ fun CanvasScreen(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .padding(16.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        color = AmoledSurfaceVariant,
-                        shadowElevation = 4.dp,
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shadowElevation = 8.dp,
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -348,29 +347,58 @@ private fun CanvasTopBar(
     onRedo: () -> Unit,
 ) {
     TopAppBar(
-        title = { Text(title, maxLines = 1) },
+        title = {
+            Text(
+                title,
+                maxLines = 1,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            )
+        },
         navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Outlined.ArrowBack, contentDescription = "Back")
+            IconContainer(modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Outlined.ArrowBack, contentDescription = "Back")
+                }
             }
         },
         actions = {
-            IconButton(onClick = onConnect, enabled = selectedCount > 0 && !connectActive) {
-                Icon(
-                    Icons.Outlined.CallMade,
-                    contentDescription = "Connect",
-                    tint = if (connectActive) SnapGuideColor else Color.Unspecified,
-                )
+            IconContainer(modifier = Modifier.size(40.dp)) {
+                IconButton(
+                    onClick = onConnect,
+                    enabled = selectedCount > 0 && !connectActive,
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.CallMade,
+                        contentDescription = "Connect",
+                        tint = if (connectActive) SnapGuideColor else Color.Unspecified,
+                    )
+                }
             }
-            IconButton(onClick = onDelete, enabled = selectedCount > 0) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete")
+            Spacer(Modifier.width(8.dp))
+            IconContainer(modifier = Modifier.size(40.dp)) {
+                IconButton(
+                    onClick = onDelete,
+                    enabled = selectedCount > 0,
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete")
+                }
             }
-            IconButton(onClick = onUndo) {
-                Icon(Icons.Outlined.Undo, contentDescription = "Undo")
+            Spacer(Modifier.width(8.dp))
+            IconContainer(modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = onUndo, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Outlined.Undo, contentDescription = "Undo")
+                }
             }
-            IconButton(onClick = onRedo) {
-                Icon(Icons.Outlined.Redo, contentDescription = "Redo")
+            Spacer(Modifier.width(8.dp))
+            IconContainer(modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = onRedo, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Outlined.Redo, contentDescription = "Redo")
+                }
             }
+            Spacer(Modifier.width(8.dp))
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.background,
@@ -387,40 +415,52 @@ private fun CanvasFab(
     if (!open) {
         Surface(
             modifier = Modifier
-                .clip(RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(999.dp))
                 .clickable(onClick = onToggle),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shape = RoundedCornerShape(28.dp),
-            shadowElevation = 8.dp,
+            color = NodusPurple,
+            shape = RoundedCornerShape(999.dp),
+            shadowElevation = 12.dp,
         ) {
-            Text(
-                text = "+ Add block",
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    Icons.Outlined.Add,
+                    contentDescription = null,
+                    tint = Color(0xFF050505),
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = "Add block",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    color = Color(0xFF050505),
+                )
+            }
         }
         return
     }
 
     Surface(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(24.dp))
             .clickable(onClick = onToggle),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(20.dp),
-        shadowElevation = 8.dp,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 12.dp,
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             BlockType.entries.forEach { type ->
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .clickable { onPick(type) }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
@@ -432,7 +472,7 @@ private fun CanvasFab(
                     Text(
                         text = type.safeName(),
                         style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(start = 10.dp),
+                        modifier = Modifier.padding(start = 12.dp),
                     )
                 }
             }
@@ -698,18 +738,43 @@ private fun DrawScope.drawConnections(
         val radius = minOf(from.width, from.height) / 2f * camera.zoom
         val start = fromCenter + dir * radius
         val end = toCenter - dir * radius
-        drawLine(
-            color = SnapGuideColor.copy(alpha = 0.5f),
-            start = start,
-            end = end,
+        drawArrow(
+            from = start,
+            to = end,
+            color = ConnectionColor.copy(alpha = 0.75f),
             strokeWidth = 2f * camera.zoom,
+            densityScale = camera.zoom,
         )
         drawCircle(
-            color = SnapGuideColor,
-            radius = 3f * camera.zoom,
-            center = end,
+            color = ConnectionColor,
+            radius = 3.5f * camera.zoom,
+            center = start,
         )
     }
+}
+
+/** Draws a line with a filled arrowhead at [to]. */
+private fun DrawScope.drawArrow(
+    from: Offset,
+    to: Offset,
+    color: Color,
+    strokeWidth: Float,
+    densityScale: Float,
+) {
+    drawLine(color = color, start = from, end = to, strokeWidth = strokeWidth)
+    val dir = (to - from).normalized()
+    val headLen = 12f * densityScale
+    val headWidth = 7f * densityScale
+    val tip = to
+    val base = to - dir * headLen
+    val perp = Offset(-dir.y, dir.x) * headWidth
+    val head = Path().apply {
+        moveTo(tip.x, tip.y)
+        lineTo(base.x + perp.x, base.y + perp.y)
+        lineTo(base.x - perp.x, base.y - perp.y)
+        close()
+    }
+    drawPath(head, color)
 }
 
 private fun Offset.normalized(): Offset {
