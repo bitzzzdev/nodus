@@ -2,10 +2,9 @@ package com.nodus.app.data.db
 
 import androidx.room.Dao
 import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import com.nodus.app.domain.model.Block
 import com.nodus.app.domain.model.Board
 import com.nodus.app.domain.model.Connection
@@ -23,7 +22,7 @@ interface FolderDao {
     @Query("SELECT * FROM folders WHERE id = :id")
     suspend fun getById(id: String): Folder?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsert(folder: Folder)
 
     @Delete
@@ -56,7 +55,7 @@ interface BoardDao {
     @Query("UPDATE boards SET folderId = NULL WHERE folderId = :folderId")
     suspend fun clearFolder(folderId: String)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsert(board: Board)
 
     @Update
@@ -83,10 +82,10 @@ interface BlockDao {
     @Query("SELECT COUNT(*) FROM blocks WHERE boardId = :boardId")
     suspend fun countByBoard(boardId: String): Int
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insert(block: Block)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertAll(blocks: List<Block>)
 
     @Update
@@ -113,7 +112,7 @@ interface ConnectionDao {
     @Query("SELECT * FROM connections WHERE boardId = :boardId AND (fromBlockId = :blockId OR toBlockId = :blockId)")
     suspend fun getForBlock(boardId: String, blockId: String): List<Connection>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insert(connection: Connection)
 
     @Delete
