@@ -1,5 +1,6 @@
 package com.nodus.app.ui.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -130,7 +131,7 @@ fun SettingsScreen(
                         )
                         if (isSelected) {
                             Icon(
-                                imageVector = Icons.Outlined.CheckCircle,
+                                imageVector = Icons.Outlined.CheckCircleOutline,
                                 contentDescription = "Selected",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
