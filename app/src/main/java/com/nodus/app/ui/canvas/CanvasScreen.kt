@@ -252,13 +252,13 @@ fun CanvasScreen(
                                 // Bottom-left resize handle
                                 ResizeHandle(
                                     modifier = Modifier
-                                        .align(Alignment.BottomLeft)
+                                        .align(Alignment.BottomStart)
                                         .offset(x = -8.dp, y = 8.dp),
                                 )
                                 // Bottom-right resize handle
                                 ResizeHandle(
                                     modifier = Modifier
-                                        .align(Alignment.BottomRight)
+                                        .align(Alignment.BottomEnd)
                                         .offset(x = 8.dp, y = 8.dp),
                                 )
                             }
