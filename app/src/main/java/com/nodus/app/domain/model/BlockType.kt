@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.NoteAlt
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import com.nodus.app.R
 import com.nodus.app.ui.theme.BlockChecklist
 import com.nodus.app.ui.theme.BlockChecklistSurface
