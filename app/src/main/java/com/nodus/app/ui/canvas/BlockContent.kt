@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.Checkbox
@@ -68,7 +69,6 @@ import com.nodus.app.ui.theme.BlockSticky
 import com.nodus.app.ui.theme.MonoFont
 import java.io.File
 
-private val StickySurface = Color(0xFF2A2413)
 private val StickyTextColor = Color(0xFFF6EDC9)
 private val ValidGreen = Color(0xFF6FE3A0)
 private val InvalidRed = Color(0xFFFF6B6B)
@@ -89,24 +89,24 @@ fun BlockContent(
     val type = remember(block.type) {
         runCatching { BlockType.valueOf(block.type) }.getOrDefault(BlockType.TEXT)
     }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = type.shape
     val isSticky = type == BlockType.STICKY
-    val surfaceColor = if (isSticky) {
-        StickySurface
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+    val isCode = type == BlockType.CODE
+    val surfaceColor = type.surface
 
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .border(1.dp, if (editing) type.accent else Color.Transparent, shape),
+            .border(1.dp, if (editing) type.accent.copy(alpha = 0.9f) else type.accent.copy(alpha = 0.12f), shape),
         shape = shape,
         color = surfaceColor,
-        tonalElevation = if (isSticky) 0.dp else 2.dp,
+        tonalElevation = 0.dp,
         shadowElevation = if (editing) 8.dp else 2.dp,
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(modifier = Modifier.padding(if (isCode) 10.dp else 12.dp)) {
+            if (isCode) {
+                TerminalHeader(type.accent)
+            }
             BlockHeader(
                 block = block,
                 type = type,
@@ -115,7 +115,7 @@ fun BlockContent(
                 onUpdateTitle = onUpdateTitle,
                 onDone = onDone,
             )
-            Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(if (isCode) 4.dp else 8.dp))
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 when (type) {
                     BlockType.TEXT -> TextBlock(block, editing, onUpdateData)
@@ -132,6 +132,35 @@ fun BlockContent(
 }
 
 @Composable
+private fun TerminalHeader(accent: Color) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            listOf(accent.copy(alpha = 0.9f), accent.copy(alpha = 0.55f), accent.copy(alpha = 0.3f))
+                .forEach { dot ->
+                    Box(
+                        Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(dot),
+                    )
+                }
+        }
+        Spacer(Modifier.weight(1f))
+        Icon(
+            imageVector = Icons.Outlined.Code,
+            contentDescription = null,
+            tint = accent.copy(alpha = 0.5f),
+            modifier = Modifier.size(14.dp),
+        )
+    }
+}
+
+@Composable
 private fun BlockHeader(
     block: Block,
     type: BlockType,
@@ -143,10 +172,18 @@ private fun BlockHeader(
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier
-                .size(width = 4.dp, height = 20.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(type.accent),
-        )
+                .size(26.dp)
+                .clip(type.shape)
+                .background(type.accent.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = type.icon,
+                contentDescription = null,
+                tint = type.accent,
+                modifier = Modifier.size(16.dp),
+            )
+        }
         Spacer(Modifier.width(10.dp))
         var title by remember(block.id) { mutableStateOf(block.title) }
         LaunchedEffect(block.id, block.title) { title = block.title }

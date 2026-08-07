@@ -32,6 +32,16 @@ val BlockImage = Color(0xFFFF9E7F)
 val BlockSticky = Color(0xFFFFE08A)
 val BlockPalette = Color(0xFFFF9ECB)
 
+// Block type surface tints — subtle hints so every node reads as its own kind,
+// while staying on the theme's near-black, nearly-gradient-free language.
+val BlockTextSurface = Color(0xFF161415)
+val BlockCodeSurface = Color(0xFF0C1216)
+val BlockChecklistSurface = Color(0xFF0E1511)
+val BlockJsonSurface = Color(0xFF16130A)
+val BlockImageSurface = Color(0xFF171009)
+val BlockStickySurface = Color(0xFF2A2413)
+val BlockPaletteSurface = Color(0xFF17101B)
+
 val SelectionTint = Color(0x669D6BFF)
 val SnapGuideColor = Color(0xFF9D6BFF)
 val ConnectionColor = Color(0xFF9D6BFF)
