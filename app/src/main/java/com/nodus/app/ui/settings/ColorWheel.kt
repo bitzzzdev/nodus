@@ -24,6 +24,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.hsv
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -71,12 +72,12 @@ fun ColorWheel(
                     .size(wheelSize)
                     .pointerInput(color) {
                         detectTapGestures { pos ->
-                            pick(pos, size.width)
+                            pick(pos, size.width.toFloat())
                         }
                     }
                     .pointerInput(color) {
                         detectDragGestures { change, _ ->
-                            pick(change.position, size.width)
+                            pick(change.position, size.width.toFloat())
                             change.consume()
                         }
                     },
