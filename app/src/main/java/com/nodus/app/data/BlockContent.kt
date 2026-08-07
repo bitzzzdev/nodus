@@ -46,7 +46,7 @@ object BlockContent {
             val o = JSONObject(data)
             CodePayload(o.optString("language", ""), o.optString("code", ""))
         } catch (_: Exception) {
-            CodePayload("", data)
+            CodePayload("kotlin", "")
         }
     }
 
